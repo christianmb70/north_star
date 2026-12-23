@@ -1,0 +1,14 @@
+{
+  "name": "north-star-tools",
+  "private": true,
+  "type": "module",
+  "description": "Bundles ../src into ../js/app.js. Only needed after editing the code in src/ (not for text or photo changes).",
+  "scripts": {
+    "bundle": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "d3-geo": "^3.1.1",
+    "esbuild": "^0.24.2"
+  }
+}

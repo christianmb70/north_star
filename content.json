@@ -1,0 +1,57 @@
+{
+  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best for the adventures). Dates, memories and dream trips below are samples until Christian sends the real ones.",
+  "name": "Daisy",
+  "frontPhoto": "photos/us.jpg",
+  "intro": ["I have", "a question", "for you"],
+  "question": { "lead": "Will you be my", "answer": ["North", "Star?"] },
+  "adventuresTitle": "Our adventures",
+  "adventures": [
+    {
+      "key": "deanza", "name": "De Anza", "caption": "De Anza College", "when": "CUPERTINO · FALL 2024",
+      "memory": "long days, better with you", "note": "Where it all started.",
+      "photo": "photos/deanza.jpg", "lat": 37.3195, "lon": -122.0448,
+      "map": "bay", "label": [-12, 16, "end"], "pin": [-76, 34, 4]
+    },
+    {
+      "key": "coffee", "name": "Coffee dates", "caption": "Coffee dates", "when": "MOST WEEKENDS",
+      "memory": "too many lattes to count", "note": "Same order every time.",
+      "photo": "photos/coffee.jpg", "lat": 37.3352, "lon": -121.8863,
+      "map": "bay", "label": [13, 15, "start"], "pin": [66, 30, 5]
+    },
+    {
+      "key": "concord", "name": "Concord", "caption": "Concord", "when": "MAY 2025",
+      "memory": "the day we picked up the pup", "note": "Best drive home ever.",
+      "photo": "photos/concord.jpg", "lat": 37.978, "lon": -122.0311,
+      "map": "bay", "label": [14, -4, "start"], "pin": [-74, -50, -5]
+    },
+    {
+      "key": "universal", "name": "Horror Nights", "caption": "Horror Nights", "when": "UNIVERSAL STUDIOS · OCTOBER 2025",
+      "memory": "we screamed the whole way through", "note": "You held my hand the whole time.",
+      "photo": "photos/universal.jpg", "lat": 34.1381, "lon": -118.3534,
+      "map": "ca", "label": [12, 5, "start"], "pin": [-70, 34, -4]
+    }
+  ],
+  "overviewTitle": "Our adventures so far,",
+  "world": ["I can’t wait to have", "more adventures", "around the world with you."],
+  "dreams": [
+    { "name": "Paris", "note": "a picnic under the Eiffel Tower", "lat": 48.8566, "lon": 2.3522, "label": [9, 15, "start"] },
+    { "name": "Kyoto", "note": "in cherry blossom season", "lat": 35.0116, "lon": 135.7681, "label": [10, -7, "start"] },
+    { "name": "Tulum", "note": "swimming in a cenote", "lat": 20.2114, "lon": -87.4654, "label": [12, 6, "start"] },
+    { "name": "Iceland", "note": "under the northern lights", "lat": 64.1466, "lon": -21.9426, "label": [-10, -8, "end"] },
+    { "name": "Maui", "note": "sunrise over the ocean", "lat": 20.7984, "lon": -156.3319, "label": [12, 6, "start"] }
+  ],
+  "letter": {
+    "greeting": "Merry Christmas,",
+    "name": "Daisy",
+    "body": "To every adventure we’ve had, and every one still waiting for us.",
+    "love": "I love you",
+    "signoff": "yours, wherever we go"
+  },
+  "nextTrip": {
+    "title": "Where to next?",
+    "hint": "tap a star to pick our next trip",
+    "stop": "Next stop:",
+    "promise": "It’s a date.",
+    "small": "SCREENSHOT THIS · IT’S A PROMISE"
+  }
+}

@@ -3,13 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>For Daisy</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#B8564C;color:#F4EDE2;font-family:Georgia,serif;text-align:center}
-h1{font-weight:400;font-size:34px;margin:0}
-p{font-style:italic;font-size:19px}
-</style>
+<meta name="theme-color" content="#B8564C">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>Dear Daisy</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/eb-garamond-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/eb-garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/paper.jpg" as="image">
+<link rel="preload" href="img/doily-front.webp" as="image">
+<link rel="stylesheet" href="css/site.css">
 </head>
-<body><main><h1>Not yet, Daisy</h1><p>Come back on Christmas morning.</p></main></body>
+<body>
+<div id="bg"></div>
+<div id="safe"></div>
+<div id="stage" class="stage"></div>
+<canvas id="globe"></canvas>
+<div id="stage-top" class="stage"></div>
+<svg id="loader" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1 C16 10 20 14 29 15 C20 16 16 20 15 29 C14 20 10 16 1 15 C10 14 14 10 15 1Z" fill="#F6DFA2" opacity=".85"/></svg>
+<div id="oops" class="lp" hidden>Something didn’t load. Try opening the link again in Safari.</div>
+<noscript><div style="position:fixed;left:24px;right:24px;top:40%;text-align:center;font:italic 20px Georgia,serif;color:#F8EFE4">Open this in Safari to see your letter.</div></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
 </html>

@@ -56,6 +56,27 @@ function instantPrint(src, w) {
 }
 
 const quote = (t) => (t ? `“${t}”` : '');
+// the other photos from that day (photo2 was the first way to give one)
+const morePics = (a) => a.more || (a.photo2 ? [a.photo2] : []);
+// prints lying in a little pile: tap any of them to bring the next one to the top
+function pile(prints, spots, onTap) {
+  const n = prints.length;
+  let top = 0;
+  const lay = () => prints.forEach((p, j) => {
+    const k = (j - top + n) % n;
+    Object.assign(p.style, spots[Math.min(k, spots.length - 1)], { zIndex: String(n - k) });
+  });
+  lay();
+  for (const p of prints) {
+    p.classList.add('piled');
+    p.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (onTap && onTap() === false) return;
+      top = (top + 1) % n;
+      lay();
+    });
+  }
+}
 
 // a square Polaroid with tape across the top; tap to turn it over
 function polaroid(a, w, rot, flips = true, src = a.photo, cap = a.caption || a.name) {
@@ -226,7 +247,7 @@ async function flyStar(fromEl, toEl, ms) {
 
 // ---------------------------------------------------------------- 3: our adventures
 function buildAdventures() {
-  const A = (UI.adv = { el: h('section', { class: 'screen', id: 'adv' }), flipped: false, swiped: false });
+  const A = (UI.adv = { el: h('section', { class: 'screen', id: 'adv' }), flipped: false, swiped: false, piles: [] });
   const n = C.adventures.length;
   A.title = place(h('div', { class: 'line lp fx', css: 'font-size:28px;font-style:italic', text: C.adventuresTitle }), { x: 0, w: W, y: [8, 16] });
   A.prog = place(h('div', { class: 'prog fx' }), { x: 0, w: W, y: [46, 59], h: 13 });
@@ -246,14 +267,26 @@ function buildAdventures() {
     if (i % 2 === 0) Object.assign(sprig.style, { left: '258px', top: '56px', rotate: '-38deg' });
     else Object.assign(sprig.style, { left: `${W - 258 - 180}px`, top: '56px', rotate: '38deg', transform: 'scaleX(-1)' });
     grp.append(doily, sprig);
-    if (a.photo2) {
-      // two photos from that day: the second print lies beside the first, tucked a little under it
-      const second = polaroid(a, 176, i % 2 ? -4 : 4.5, false, a.photo2, a.caption2 || '');
-      second.classList.add('second');
-      Object.assign(second.style, { left: '191px', top: '124px' });
+    const more = morePics(a);
+    A.piles[i] = more.length > 1;
+    if (more.length) {
+      // more photos from that day: they lie beside the first print, tucked a little under it
+      const r2 = i % 2 ? -4 : 4.5;
+      const others = more.map((src) => {
+        const p = polaroid(a, 176, r2, false, src, '');
+        p.classList.add('second');
+        return p;
+      });
+      if (others.length > 1) {
+        pile(others, [
+          { left: '191px', top: '124px', rotate: `${r2}deg` },
+          { left: '198px', top: '116px', rotate: `${r2 + 4}deg` },
+          { left: '184px', top: '131px', rotate: `${r2 - 3.5}deg` },
+        ], () => { A.pileTapped = true; updateAdvHint(); });
+      } else Object.assign(others[0].style, { left: '191px', top: '124px' });
       const pol = polaroid(a, 176, i % 2 ? 3 : -4);
-      Object.assign(pol.style, { left: '26px', top: '144px' });
-      grp.append(second, pol);
+      Object.assign(pol.style, { left: '26px', top: '144px', zIndex: '10' });
+      grp.append(...others, pol);
     } else {
       const pol = polaroid(a, 228, [-2.5, 2, -1.6, 2.4][i % 4]);
       Object.assign(pol.style, { left: '82.5px', top: '104.5px' });
@@ -301,8 +334,10 @@ function updateAdvHint(p = UI.adv.cur) {
   const A = UI.adv, n = C.adventures.length;
   const moving = Math.abs(p - Math.round(p)) > 0.06;
   let text = '';
+  const pileHint = A.piles[A.cur] && !A.pileTapped;
   if (A.cur === 0 && !A.swiped) text = A.flipped ? 'swipe for the next one' : 'tap the photo · swipe for the next one';
-  else if (A.cur === n - 1) text = 'swipe once more';
+  else if (A.cur === n - 1) text = pileHint ? 'tap the pile for more · swipe once more' : 'swipe once more';
+  else if (pileHint) text = 'tap the pile for more';
   if (text) A.hint.textContent = text;
   if (mode === 'adv') (text && !moving ? fadeIn : fadeOut)(A.hint, 0, 400);
 }
@@ -398,26 +433,18 @@ function openLightbox(i) {
   const top = Math.max(26, (stage.H - hh - 110) / 2);
   const pol = polaroid(a, w, -1.2, false);
   Object.assign(pol.style, { left: `${(W - w) / 2}px`, top: `${top}px` });
-  const prints = [pol];
-  if (a.photo2) {
-    // two photos from that day: the other one waits underneath; tap the top one to swap them
-    const other = polaroid(a, w, 3.2, false, a.photo2, a.caption2 || '');
-    prints.push(other);
-    const spots = [{ left: `${(W - w) / 2}px`, top: `${top}px`, rotate: '-1.2deg', zIndex: '2' }, { left: `${(W - w) / 2 + 16}px`, top: `${top - 12}px`, rotate: '3.2deg', zIndex: '1' }];
-    let front = 0;
-    const lay = () => prints.forEach((p, j) => Object.assign(p.style, spots[j === front ? 0 : 1]));
-    lay();
-    for (const p of prints) {
-      p.style.cursor = 'pointer';
-      p.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (performance.now() - (LB.openedAt || 0) < 450) return;
-        front = 1 - front;
-        lay();
-      });
-    }
+  const prints = [pol, ...morePics(a).map((src) => polaroid(a, w, 3.2, false, src, ''))];
+  if (prints.length > 1) {
+    // the other photos from that day wait underneath; tap the top one for the next
+    const x = (W - w) / 2;
+    pile(prints, [
+      { left: `${x}px`, top: `${top}px`, rotate: '-1.2deg' },
+      { left: `${x + 16}px`, top: `${top - 12}px`, rotate: '3.2deg' },
+      { left: `${x - 13}px`, top: `${top - 7}px`, rotate: '-4.6deg' },
+      { left: `${x + 7}px`, top: `${top - 17}px`, rotate: '1.4deg' },
+    ], () => performance.now() - (LB.openedAt || 0) >= 450);
   }
-  LB.hint.textContent = a.photo2 ? 'tap the photo to swap · tap outside to close' : 'tap anywhere to close';
+  LB.hint.textContent = prints.length > 2 ? 'tap the photo for the next one · tap outside to close' : prints.length > 1 ? 'tap the photo to swap · tap outside to close' : 'tap anywhere to close';
   LB.body.replaceChildren(...prints,
     h('div', { class: 'line lp caps', css: `top:${top + hh + 26}px;font-size:12px;letter-spacing:.32em`, text: a.when || '' }),
     h('div', { class: 'line lp', css: `top:${top + hh + 46}px;font-size:21px;font-style:italic`, text: quote(a.memory) }));
@@ -792,7 +819,7 @@ async function boot() {
     startLetter();
     // fetch everything else while she reads
     const rest = ['doily-slide', 'sprig-slide', 'tape', 'north-star', 'blind-star', 'cats', 'lace-tl', 'lace-tr', 'lace-br', 'lace-bl', 'round-doily', 'round-doily-big', 'card', 'wax-seal', 'daisy-finale', 'sprig-finale'].map((n) => `img/${n}.webp`);
-    const more = [...rest, 'img/map-bay.jpg', 'img/map-ca.jpg', 'img/map-overview.jpg', ...C.adventures.flatMap((a) => [a.photo, a.photo2].filter(Boolean))];
+    const more = [...rest, 'img/map-bay.jpg', 'img/map-ca.jpg', 'img/map-overview.jpg', ...C.adventures.flatMap((a) => [a.photo, ...morePics(a)])];
     for (const src of more) await loadImg(src);
     getJSON('data/globe-fine.json').then((f) => globe.setFine(f)).catch(() => {});
   } catch (err) {

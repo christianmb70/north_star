@@ -1,5 +1,5 @@
 {
-  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best). photo2 adds a second print beside the first. when (a date line) and memory can be left empty. The notes on the back of each photo and the dream trips are samples.",
+  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best). more lists other photos from that day: they lie beside the first print (two or more make a pile she can tap through). when (a date line) and memory can be left empty. The notes on the back of each photo and the dream trips are samples.",
   "name": "Daisy",
   "frontPhoto": "photos/us.jpg",
   "intro": ["I have", "a question", "for you"],
@@ -21,25 +21,26 @@
     {
       "key": "santacruz", "name": "Santa Cruz", "caption": "Gilroy & Santa Cruz", "when": "",
       "memory": "Dutch Bros sticker drop and beach", "note": "Coffee, sand, and you.",
-      "photo": "photos/santacruz-1.jpg", "photo2": "photos/santacruz-2.jpg", "lat": 36.9741, "lon": -122.0308,
+      "photo": "photos/santacruz-1.jpg", "more": ["photos/santacruz-2.jpg"], "lat": 36.9741, "lon": -122.0308,
       "map": "bay", "label": [12, -7, "start"], "pin": [-69, 36, -4]
     },
     {
       "key": "oakland", "name": "Oakland", "caption": "Oakland", "when": "",
       "memory": "Pet shelter", "note": "Our kind of date.",
-      "photo": "photos/oakland-1.jpg", "photo2": "photos/oakland-2.jpg", "lat": 37.8044, "lon": -122.2712,
+      "photo": "photos/oakland-1.jpg", "more": ["photos/oakland-2.jpg"], "lat": 37.8044, "lon": -122.2712,
       "map": "bay", "label": [12, 5, "start"], "pin": [-71, -62, -5]
     },
     {
       "key": "griffith", "name": "Griffith", "caption": "Griffith Observatory", "when": "",
       "memory": "", "note": "Stars above, city below.",
-      "photo": "photos/griffith-1.jpg", "photo2": "photos/griffith-2.jpg", "lat": 34.1184, "lon": -118.3004,
+      "photo": "photos/griffith-1.jpg", "more": ["photos/griffith-2.jpg"], "lat": 34.1184, "lon": -118.3004,
       "map": "ca", "label": [12, 10, "start"], "pin": [62, 58, 4]
     },
     {
       "key": "universal", "name": "Universal", "caption": "Horror Nights", "when": "",
       "memory": "", "note": "Worth every scream.",
-      "photo": "photos/universal.jpg", "lat": 34.1381, "lon": -118.3534,
+      "photo": "photos/universal.jpg", "more": ["photos/universal-2.jpg", "photos/universal-3.jpg", "photos/universal-4.jpg"],
+      "lat": 34.1381, "lon": -118.3534,
       "map": "ca", "label": [12, -5, "start"], "pin": [-64, 46, -4]
     }
   ],

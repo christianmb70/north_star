@@ -15,7 +15,7 @@ A Christmas letter in seven screens, made for an iPhone and opened from an NFC k
 - All the text is in `content.json`: names, dates, memories, the dream trips and the letter.
 - Photos live in `photos/`. Replace a file with one of the same name, or change its path in `content.json`.
   - Adventure photos are cropped square; about 900 × 900 px is plenty.
-  - Add `photo2` to an adventure to lay a second print beside the first (she can swap them in the big view).
+  - Add `"more": ["photos/…", …]` to an adventure for other photos from that day. They lie beside the first print; two or more become a pile she can tap through, and the big view lets her tap through all of them.
   - The front photo (`photos/us.jpg`) is a tall print; about 600 × 800 px.
 - Adding or removing an adventure: copy one of the entries in `content.json`. `lat`/`lon` place its star,
   `map` is `"bay"` or `"ca"` (which small map shows it on screen 3), `label` nudges its name on that map,

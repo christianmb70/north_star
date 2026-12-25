@@ -134,6 +134,7 @@ button.line { pointer-events: auto; }
 .lb-body { position: absolute; inset: 0; }
 .lb-body .pol { cursor: default; }
 .pol.second { cursor: default; }
+.pol.piled { cursor: pointer; transition: left .35s ease, top .35s ease, rotate .35s ease; }
 
 /* 5-7: the world */
 .axis { position: absolute; overflow: visible; }

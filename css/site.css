@@ -28,7 +28,9 @@ button:focus-visible { outline: 1px dashed rgba(248, 239, 228, .7); outline-offs
 #globe { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; touch-action: none; }
 #globe.live { pointer-events: auto; cursor: grab; }
 #globe.live:active { cursor: grabbing; }
-body.ready #loader { opacity: 0; }
+/* once the letter is up, the loading star fades away for good (its twinkle must not keep it alive) */
+body.ready #loader { animation: loader-out .5s ease forwards; }
+@keyframes loader-out { to { opacity: 0; transform: scale(.7); visibility: hidden; } }
 body.leaving .stage, body.leaving #globe { opacity: 0 !important; transition: opacity .6s ease; }
 
 .screen { position: absolute; inset: 0; visibility: hidden; }
@@ -131,6 +133,7 @@ button.line { pointer-events: auto; }
 .lightbox { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .35s, visibility 0s .35s; }
 .lightbox.on { visibility: visible; opacity: 1; transition: opacity .35s; }
 .lb-bg { position: absolute; left: -1500px; right: -1500px; top: -1500px; bottom: -1500px; background: rgba(58, 14, 9, .66); }
+.lightbox.deep .lb-bg { background: rgba(46, 10, 6, .84); }
 .lb-body { position: absolute; inset: 0; }
 .lb-body .pol { cursor: default; }
 .pol.second { cursor: default; }
@@ -154,6 +157,32 @@ button.line { pointer-events: auto; }
 .d-meta { margin-top: 8px; font-size: 9.5px; letter-spacing: .2em; color: rgba(142, 46, 39, .7); }
 .cl { position: absolute; left: 0; width: 333px; text-align: center; white-space: nowrap; line-height: 1.15; }
 
+/* 8: favorite memories, hung under a string of lights */
+.lights { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.lights .wire { fill: none; stroke: #1F2A22; stroke-width: .85; stroke-linecap: round; stroke-linejoin: round; }
+.lights .wire-shadow { fill: none; stroke: rgba(66, 14, 8, .22); stroke-width: 2.2; stroke-linecap: round; }
+.lights .socket { fill: #1F2A22; }
+.lights .glass { fill: rgba(255, 238, 206, .38); }
+.lights .tack { stroke: rgba(70, 30, 10, .35); stroke-width: .4; }
+.lights .litp { opacity: 0; transition: opacity .45s ease; }
+.mem-wall.lit .litp { opacity: 1; }
+.mem-wall.lit .glow.tw { animation: bulb 3s ease-in-out infinite alternate; }
+@keyframes bulb { to { opacity: .45; } }
+.hang { position: absolute; cursor: pointer; opacity: 0; translate: 0 -26px; transition: opacity .7s ease, translate 1.2s cubic-bezier(.2, .75, .25, 1); }
+.mem-wall.lit .hang { opacity: 1; translate: 0 0; }
+.sway { position: absolute; inset: 0; animation: sway 3.6s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+.hprint { position: absolute; left: 0; background: linear-gradient(172deg, #FEFDF9, #F2EEE6); border-radius: 1.5px; box-shadow: 0 .6px 1px rgba(40, 10, 5, .4), 0 9px 16px -5px rgba(40, 10, 5, .55); }
+.hprint img { position: absolute; object-fit: cover; display: block; pointer-events: none; }
+.hprint .edge { position: absolute; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .26), inset 0 0 7px rgba(0, 0, 0, .26); pointer-events: none; }
+.play { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: rgba(34, 10, 6, .4); box-shadow: inset 0 0 0 1.2px rgba(255, 248, 236, .85), 0 1px 6px rgba(0, 0, 0, .25); pointer-events: none; }
+.play::after { content: ''; position: absolute; left: 11.5px; top: 9px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent #FFF8EC; }
+.hp-len { position: absolute; left: 0; right: 0; text-align: center; font-size: 11.5px; font-style: italic; color: #6A5A4F; line-height: 1; pointer-events: none; }
+.peg { position: absolute; width: 8px; height: 28px; border-radius: 1.6px; background: linear-gradient(90deg, #E0C192 0 44%, #86603B 44% 56%, #EACFA4 56% 100%); box-shadow: 0 1px 1.5px rgba(40, 10, 5, .45); pointer-events: none; }
+.peg::after { content: ''; position: absolute; left: -1px; right: -1px; top: 9px; height: 3px; border-radius: 1px; background: linear-gradient(#C3C8CC, #6F757B); }
+.vframe { position: absolute; background: linear-gradient(172deg, #FEFDF9, #F2EEE6); border-radius: 2px; box-shadow: 0 .6px 1px rgba(40, 10, 5, .4), 0 12px 26px -6px rgba(40, 10, 5, .6); }
+.vframe video { position: absolute; display: block; object-fit: contain; background: #1E100C; }
+
 .flyer { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; will-change: transform; }
 
 #loader { position: fixed; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; transition: opacity .5s; animation: twinkle 1.6s ease-in-out infinite; pointer-events: none; }
@@ -161,5 +190,5 @@ button.line { pointer-events: auto; }
 #oops { position: fixed; left: 24px; right: 24px; top: 40%; text-align: center; font-size: 20px; font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
-  .breathe.on, #loader { animation: none; }
+  .breathe.on, #loader, .sway, .mem-wall.lit .glow { animation: none; }
 }

@@ -1,5 +1,5 @@
 {
-  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best). more lists other photos from that day: they lie beside the first print (two or more make a pile she can tap through). when (a date line) and memory can be left empty. The notes on the back of each photo and the dream trips are samples.",
+  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best). more lists other photos from that day: they lie beside the first print (two or more make a pile she can tap through). when (a date line) and memory can be left empty. The notes on the back of each photo and the dream trips are samples. memories are the prints hanging under the lights on the last page, three to a row: photo is the square print, and an item with a video plays it when she taps it (poster is its first frame, length is shown under the print).",
   "name": "Daisy",
   "frontPhoto": "photos/us.jpg",
   "intro": ["I have", "a question", "for you"],
@@ -66,5 +66,20 @@
     "stop": "Next stop:",
     "promise": "It’s a date.",
     "small": "SCREENSHOT THIS · IT’S A PROMISE"
+  },
+  "memories": {
+    "title": ["Some of my favorite", "memories with you,"],
+    "after": ["and I can’t wait for", "what the future holds."],
+    "items": [
+      { "photo": "photos/mem-1.jpg" },
+      { "photo": "photos/mem-2.jpg" },
+      { "photo": "photos/mem-3.jpg" },
+      { "photo": "photos/mem-4.jpg" },
+      { "photo": "photos/mem-5.jpg" },
+      { "photo": "photos/mem-6.jpg" },
+      { "photo": "photos/mem-v1.jpg", "video": "videos/mem-1.mp4", "poster": "videos/mem-1-poster.jpg", "length": "0:16" },
+      { "photo": "photos/mem-7.jpg" },
+      { "photo": "photos/mem-v2.jpg", "video": "videos/mem-2.mp4", "poster": "videos/mem-2-poster.jpg", "length": "2:42" }
+    ]
   }
 }

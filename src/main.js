@@ -1,6 +1,7 @@
 // North Star: a Christmas letter for Daisy.
 // 1 Dear Daisy  2 the question  3 our adventures (swipe)  4 all of them on one map
-// 5-6 zoom out to the world  7 Merry Christmas. Words and photos come from content.json.
+// 5-6 zoom out to the world  7 Merry Christmas  8 favorite memories, hung under a string of lights.
+// Words, photos and videos come from content.json.
 import { geoDistance } from 'd3-geo';
 import { h, s, art, place, fitStage, stage, v, W, toStage } from './dom.js';
 import { wait, tween, ease, lerp, clamp, fadeIn, fadeOut, animate, setSpeed, SPEED } from './anim.js';
@@ -424,8 +425,17 @@ function buildLightbox() {
   LB.body = h('div', { class: 'lb-body' });
   LB.hint = place(h('div', { class: 'line hint', text: 'tap anywhere to close' }), { x: 0, w: W, y: [616, 730] });
   LB.el.append(LB.body, LB.hint);
-  LB.el.addEventListener('click', () => { if (performance.now() - (LB.openedAt || 0) > 450) off(LB.el); });
+  LB.el.addEventListener('click', () => { if (performance.now() - (LB.openedAt || 0) > 450) closeLightbox(); });
   topEl.append(LB.el);
+}
+function closeLightbox() {
+  const LB = UI.lb;
+  for (const vid of LB.body.querySelectorAll('video')) {
+    vid.pause();
+    // stop downloading it once the fade is over
+    setTimeout(() => { if (!vid.isConnected || !LB.el.classList.contains('on')) { vid.removeAttribute('src'); vid.load(); } }, 450);
+  }
+  off(LB.el);
 }
 function openLightbox(i) {
   const LB = UI.lb, a = C.adventures[i];
@@ -445,6 +455,7 @@ function openLightbox(i) {
     ], () => performance.now() - (LB.openedAt || 0) >= 450);
   }
   LB.hint.textContent = prints.length > 2 ? 'tap the photo for the next one · tap outside to close' : prints.length > 1 ? 'tap the photo to swap · tap outside to close' : 'tap anywhere to close';
+  LB.el.classList.remove('deep');
   LB.body.replaceChildren(...prints,
     h('div', { class: 'line lp caps', css: `top:${top + hh + 26}px;font-size:12px;letter-spacing:.32em`, text: a.when || '' }),
     h('div', { class: 'line lp', css: `top:${top + hh + 46}px;font-size:21px;font-style:italic`, text: quote(a.memory) }));
@@ -675,12 +686,14 @@ function buildFinale() {
     h('div', { class: 'cl', css: 'top:304px;font-size:17px;font-style:italic;color:#5E3B33', text: t.signoff }),
     daisy, seal);
   F.sprig = place(art('sprig-finale', null, 'fx'), { cx: [101.5, 86], cy: [18.1, 38.5], w: 196, h: 105, r: -26, s: [0.86, 1] });
-  F.replay = place(h('button', { class: 'pill ghost fx up live', text: 'Replay' }), { x: 30, y: [372, 476], w: 158, h: [44, 48] });
-  F.pick = place(h('button', { class: 'pill fx up live', text: 'Pick our next trip' }), { x: 205, y: [372, 476], w: 158, h: [44, 48] });
-  F.el.append(F.cats, F.card, F.sprig, F.replay, F.pick);
+  // with memories to show, the last page waits behind "One more thing"
+  const more = hasMemories();
+  F.btnL = place(h('button', { class: 'pill ghost fx up live', text: more ? 'Pick our next trip' : 'Replay' }), { x: 30, y: [372, 476], w: 158, h: [44, 48] });
+  F.btnR = place(h('button', { class: 'pill fx up live', text: more ? 'One more thing' : 'Pick our next trip' }), { x: 205, y: [372, 476], w: 158, h: [44, 48] });
+  F.el.append(F.cats, F.card, F.sprig, F.btnL, F.btnR);
   topEl.append(F.el);
-  F.replay.addEventListener('click', replay);
-  F.pick.addEventListener('click', toPick);
+  F.btnL.addEventListener('click', more ? toPick : replay);
+  F.btnR.addEventListener('click', more ? toMemories : toPick);
 }
 
 async function moveGlobe(to, ms, rotTo) {
@@ -712,8 +725,8 @@ async function toFinale() {
   fadeIn(F.cats, 0, 1000);
   fadeIn(F.card, 350, 1200);
   fadeIn(F.sprig, 800, 1000);
-  fadeIn(F.replay, 1700);
-  fadeIn(F.pick, 1850);
+  fadeIn(F.btnL, 1700);
+  fadeIn(F.btnR, 1850);
   await wait(1900);
   mode = 'finale';
 }
@@ -722,7 +735,7 @@ async function toPick() {
   if (mode !== 'finale') return;
   mode = 'to-pick';
   const Wd = UI.world, U = UI.under, F = UI.fin;
-  [F.card, F.sprig, F.replay, F.pick, F.cats].forEach((el) => fadeOut(el, 0, 600));
+  [F.card, F.sprig, F.btnL, F.btnR, F.cats].forEach((el) => fadeOut(el, 0, 600));
   fadeOut(U.big, 200, 900);
   fadeIn(U.doily, 700, 1100);
   await wait(400);
@@ -743,11 +756,221 @@ async function toPick() {
 }
 
 async function replay() {
-  if (mode !== 'finale') return;
+  if (mode !== 'finale' && mode !== 'memories') return;
   mode = 'replay';
   document.body.classList.add('leaving');
   await wait(700);
   location.reload();
+}
+
+// ---------------------------------------------------------------- 8: favorite memories, under a string of lights
+const hasMemories = () => !!(C.memories && C.memories.items && C.memories.items.length);
+// three strands of lights, each swagged between two brass tacks, three prints pegged to each
+const MEM = { pw: 104, top: 16, pitch: 148, sag: 16, x0: 10, x1: 383 };
+const MEM_TILT = [-2.4, 1.7, -1.1, 2.1, -1.9, 1.3, -1.5, 2.5, -2.1];
+const memCols = (n) => (n >= 3 ? [72, 196.5, 321] : n === 2 ? [134, 259] : [196.5]);
+// the height of a strand at x
+const swag = (y0, x) => {
+  const t = (x - MEM.x0) / (MEM.x1 - MEM.x0);
+  return y0 + 4 * MEM.sag * t * (1 - t);
+};
+
+function lightDefs() {
+  const stop = (offset, color, op = 1) => s('stop', { offset, 'stop-color': color, 'stop-opacity': op });
+  return s('defs', {},
+    s('radialGradient', { id: 'mem-glow' }, stop(0, '#FFE6A6', 1), stop(0.28, '#FFD382', 0.52), stop(1, '#FFC46A', 0)),
+    s('radialGradient', { id: 'mem-core', cx: 0.45, cy: 0.4, r: 0.7 }, stop(0, '#FFFCEB'), stop(0.55, '#FFE7A8'), stop(1, '#F2BC5E')),
+    s('radialGradient', { id: 'mem-tack', cx: 0.38, cy: 0.34, r: 0.75 }, stop(0, '#F6E0A4'), stop(0.55, '#C99C48'), stop(1, '#7C581C')));
+}
+
+// one strand: a twisted wire with a faint shadow on the paper, small warm bulbs along it
+function lightStrand(y0, cols) {
+  const g = s('g', { class: 'strand' });
+  const span = MEM.x1 - MEM.x0;
+  const xs = [];
+  for (let x = MEM.x0; x < MEM.x1; x += 1.5) xs.push(x);
+  xs.push(MEM.x1);
+  const slope = (x) => (4 * MEM.sag * (1 - (2 * (x - MEM.x0)) / span)) / span;
+  const twist = (ph) => xs.map((x, k) => {
+    const y = swag(y0, x), m = slope(x), n = Math.hypot(1, m);
+    const o = 0.8 * Math.sin((x - MEM.x0) / 3.2 + ph);
+    return `${k ? 'L' : 'M'}${(x - (m * o) / n).toFixed(2)} ${(y + o / n).toFixed(2)}`;
+  }).join('');
+  const shade = xs.map((x, k) => `${k ? 'L' : 'M'}${x.toFixed(1)} ${(swag(y0, x) + 2.4).toFixed(2)}`).join('');
+  g.append(s('path', { class: 'wire-shadow', d: shade }), s('path', { class: 'wire', d: twist(0) }), s('path', { class: 'wire', d: twist(Math.PI) }));
+  let i = 0;
+  for (let x = MEM.x0 + 14; x <= MEM.x1 - 13; x += 26.5) {
+    if (cols.some((c) => Math.abs(x - c) < 12)) continue;  // no bulb under a peg
+    const y = swag(y0, x), by = y + 5.2;
+    const tilt = ((i * 47 + y0) % 50) - 25;
+    g.append(s('g', { class: 'bulb', transform: `rotate(${tilt.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})` },
+      s('ellipse', { class: 'glass', cx: x.toFixed(1), cy: by.toFixed(1), rx: 2.2, ry: 3.1 }),
+      s('g', { class: 'litp' },
+        s('circle', { class: i % 2 ? 'glow' : 'glow tw', cx: x.toFixed(1), cy: by.toFixed(1), r: 12, fill: 'url(#mem-glow)', style: `animation-duration:${(2.4 + (i % 5) * 0.45).toFixed(2)}s;animation-delay:-${((i * 0.83) % 3).toFixed(2)}s` }),
+        s('ellipse', { cx: x.toFixed(1), cy: by.toFixed(1), rx: 2.2, ry: 3.1, fill: 'url(#mem-core)' })),
+      s('rect', { class: 'socket', x: (x - 1.5).toFixed(1), y: (y - 0.6).toFixed(1), width: 3, height: 3.4, rx: 0.6 })));
+    i++;
+  }
+  for (const x of [MEM.x0, MEM.x1]) g.append(s('circle', { class: 'tack', cx: x, cy: y0, r: 3.1, fill: 'url(#mem-tack)' }));
+  return g;
+}
+
+// a square print for the wall; a video gets a play mark and its length under the photo
+function hangPrint(it, w) {
+  const side = Math.round(w * 0.05), topB = Math.round(w * 0.058), iw = w - 2 * side, hh = Math.round(w * 1.215);
+  const box = `left:${side}px;top:${topB}px;width:${iw}px;height:${iw}px`;
+  const p = h('div', { class: 'hprint', css: `top:20px;width:${w}px;height:${hh}px` },
+    h('img', { src: it.photo, alt: '', draggable: 'false', decoding: 'async', css: box }),
+    h('div', { class: 'edge', css: box }));
+  if (it.video) {
+    p.append(h('div', { class: 'play', css: `left:${w / 2 - 15}px;top:${topB + iw / 2 - 15}px` }));
+    if (it.length) p.append(h('div', { class: 'hp-len', css: `top:${topB + iw + 7}px`, text: it.length }));
+  }
+  return p;
+}
+
+function buildMemories() {
+  if (!hasMemories()) return;
+  const mem = C.memories, items = mem.items.slice(0, 12);
+  const M = (UI.mem = { el: h('section', { class: 'screen', id: 'memories' }), hangs: [], posters: [] });
+  const rows = Math.ceil(items.length / 3);
+  const wallH = MEM.top + (rows - 1) * MEM.pitch + 158;
+  const sc = [Math.min(0.86, 400 / wallH), Math.min(1, 470 / wallH)];
+  const title = mem.title || [], after = mem.after || [];
+  M.t1 = place(h('div', { class: 'line lp fx up', css: 'font-size:24px;font-style:italic', text: title[0] || '' }), { x: 0, w: W, y: [12, 22] });
+  M.t2 = place(h('div', { class: 'line lp fx up', css: 'font-size:38px;font-weight:500;letter-spacing:-.005em', text: title[1] || '' }), { x: 0, w: W, y: [38, 50] });
+  M.wall = place(h('div', { class: 'grp fx live mem-wall' }), { cx: 196.5, cy: [86 + (wallH * sc[0]) / 2, 104 + (wallH * sc[1]) / 2], w: W, h: wallH, s: sc });
+  const svg = s('svg', { class: 'lights', width: W, height: wallH, viewBox: `0 0 ${W} ${wallH}` }, lightDefs());
+  M.wall.append(svg);
+  items.forEach((it, i) => {
+    const r = Math.floor(i / 3), inRow = Math.min(3, items.length - r * 3), cols = memCols(inRow);
+    const y0 = MEM.top + r * MEM.pitch;
+    if (i % 3 === 0) svg.append(lightStrand(y0, cols));
+    const w = MEM.pw, x = cols[i % 3], wy = swag(y0, x);
+    const pivot = `transform-origin:${w / 2}px 10px`;
+    const hang = h('div', { class: 'hang', role: 'button', 'aria-label': it.video ? 'Play this video' : 'Open this photo',
+      css: `left:${x - w / 2}px;top:${(wy - 10).toFixed(1)}px;width:${w}px;height:${Math.round(w * 1.215) + 20}px;${pivot};rotate:${MEM_TILT[i % MEM_TILT.length]}deg` });
+    const sway = h('div', { class: 'sway', css: `${pivot};animation-duration:${(3.3 + (i % 4) * 0.4).toFixed(2)}s;animation-delay:-${((i * 1.37) % 3).toFixed(2)}s` });
+    sway.append(hangPrint(it, w), h('div', { class: 'peg', css: `left:${w / 2 - 4}px;top:0` }));
+    hang.append(sway);
+    hang.addEventListener('click', () => { if (mode === 'memories') openMemory(i); });
+    M.wall.append(hang);
+    M.hangs.push(hang);
+  });
+  M.hint = place(h('div', { class: 'line hint fx', text: 'tap a photo or video to open it' }), { x: 0, w: W, y: [492, 580] });
+  M.a1 = place(h('div', { class: 'line lp fx up', css: 'font-size:21px;font-style:italic', text: after[0] || '' }), { x: 0, w: W, y: [518, 606] });
+  M.a2 = place(h('div', { class: 'line lp fx up', css: 'font-size:32px;font-weight:500;letter-spacing:-.005em', text: after[1] || '' }), { x: 0, w: W, y: [542, 632] });
+  M.back = place(h('button', { class: 'pill ghost fx up live', text: 'Your letter' }), { x: 30, y: [600, 698], w: 158, h: [44, 48] });
+  M.replay = place(h('button', { class: 'pill fx up live', text: 'Replay' }), { x: 205, y: [600, 698], w: 158, h: [44, 48] });
+  M.el.append(M.t1, M.t2, M.wall, M.hint, M.a1, M.a2, M.back, M.replay);
+  topEl.append(M.el);
+  M.back.addEventListener('click', memoriesToFinale);
+  M.replay.addEventListener('click', replay);
+}
+
+// the lights come on left to right, strand by strand, then the prints drop onto their pegs
+function lightUp(lit) {
+  const M = UI.mem;
+  M.wall.querySelectorAll('.strand').forEach((st, r) => st.querySelectorAll('.litp').forEach((p, j) => {
+    p.style.transitionDelay = lit ? `${(r * 170 + j * 34) * SPEED}ms` : '0ms';
+    p.style.transitionDuration = `${450 * SPEED}ms`;
+  }));
+  M.hangs.forEach((hg, i) => {
+    hg.style.transitionDelay = lit ? `${(650 + i * 120) * SPEED}ms` : '0ms';
+    hg.style.transitionDuration = `${700 * SPEED}ms, ${1200 * SPEED}ms`;
+  });
+  M.wall.classList.toggle('lit', lit);
+}
+
+async function toMemories() {
+  if (mode !== 'finale' || !UI.mem) return;
+  mode = 'to-memories';
+  const U = UI.under, F = UI.fin, M = UI.mem;
+  [F.card, F.sprig, F.btnL, F.btnR, F.cats].forEach((el) => fadeOut(el, 0, 600));
+  fadeOut(U.big, 100, 900);
+  tween(900, (e) => { canvas.style.opacity = `${1 - e}`; }, ease.inOutSine);
+  await wait(650);
+  off(F.el);
+  on(M.el);
+  fadeIn(M.t1, 0, 900);
+  fadeIn(M.t2, 250, 1000);
+  fadeIn(M.wall, 450, 700);
+  await wait(1000);
+  lightUp(true);
+  await wait(900);
+  mode = 'memories';
+  const drop = 650 + M.hangs.length * 120;
+  fadeIn(M.hint, drop + 300, 900);
+  fadeIn(M.a1, drop + 500, 1000);
+  fadeIn(M.a2, drop + 900, 1100);
+  fadeIn(M.back, drop + 1700);
+  fadeIn(M.replay, drop + 1850);
+}
+
+async function memoriesToFinale() {
+  if (mode !== 'memories') return;
+  mode = 'to-finale';
+  closeLightbox();
+  const U = UI.under, F = UI.fin, M = UI.mem;
+  [M.t1, M.t2, M.hint, M.a1, M.a2, M.back, M.replay].forEach((el) => fadeOut(el, 0, 500));
+  fadeOut(M.wall, 100, 600);
+  await wait(700);
+  lightUp(false);
+  off(M.el);
+  on(F.el);
+  globe.set(pose());
+  globe.draw();
+  fadeIn(U.big, 0, 1100);
+  tween(900, (e) => { canvas.style.opacity = `${e}`; }, ease.inOutSine);
+  fadeIn(F.cats, 300, 1000);
+  fadeIn(F.card, 450, 1100);
+  fadeIn(F.sprig, 750, 900);
+  fadeIn(F.btnL, 1200);
+  fadeIn(F.btnR, 1350);
+  await wait(1400);
+  mode = 'finale';
+}
+
+// a memory, up close: a photo on a big print, or the video in a white frame, playing
+function openMemory(i) {
+  const LB = UI.lb, M = UI.mem, it = C.memories.items[i];
+  let vid = null;
+  if (it.video) {
+    vid = h('video', { src: it.video, poster: it.poster || null, controls: '', playsinline: '', 'webkit-playsinline': '', preload: 'auto' });
+    const fr = h('div', { class: 'vframe' }, vid);
+    const note = h('div', { class: 'line hint', text: 'tap outside the video to close' });
+    const fit = (nw, nh) => {
+      const maxW = 318, maxH = stage.H - 196;
+      let vw = maxW, vh = (vw * nh) / nw;
+      if (vh > maxH) { vh = maxH; vw = (vh * nw) / nh; }
+      vw = Math.round(vw);
+      vh = Math.round(vh);
+      const b = 9, bb = 32, fw = vw + 2 * b, fh = vh + b + bb;
+      const top = Math.max(22, (stage.H - fh - 72) / 2);
+      fr.style.cssText = `left:${(W - fw) / 2}px;top:${top}px;width:${fw}px;height:${fh}px`;
+      vid.style.cssText = `left:${b}px;top:${b}px;width:${vw}px;height:${vh}px`;
+      note.style.top = `${top + fh + 16}px`;
+    };
+    const pim = M.posters[i];
+    if (pim && pim.naturalWidth) fit(pim.naturalWidth, pim.naturalHeight);
+    else fit(16, 9);
+    vid.addEventListener('loadedmetadata', () => { if (vid.videoWidth) fit(vid.videoWidth, vid.videoHeight); });
+    fr.addEventListener('click', (e) => e.stopPropagation());
+    LB.body.replaceChildren(fr, note);
+  } else {
+    const w = 300, hh = Math.round(w * 1.215);
+    const top = Math.max(26, (stage.H - hh - 70) / 2);
+    const pol = polaroid({ name: 'One of my favorite memories with you' }, w, -1.2, false, it.photo, '');
+    Object.assign(pol.style, { left: `${(W - w) / 2}px`, top: `${top}px` });
+    LB.body.replaceChildren(pol, h('div', { class: 'line hint', css: `top:${top + hh + 18}px`, text: 'tap anywhere to close' }));
+  }
+  LB.hint.textContent = '';
+  LB.el.classList.add('deep');
+  fadeOut(M.hint, 0, 300);  // she knows how now
+  LB.openedAt = performance.now();
+  on(LB.el);
+  // she tapped, so it may play with sound; if the phone says no, the play button is there
+  if (vid) vid.play().catch(() => {});
 }
 
 // ---------------------------------------------------------------- start
@@ -776,7 +999,7 @@ function keyboard() {
   document.addEventListener('keydown', (e) => {
     if (mode === 'adv' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) UI.adv.scroller.scrollBy({ left: e.key === 'ArrowRight' ? W : -W, behavior: 'smooth' });
     if (mode === 'letter' && (e.key === 'Enter' || e.key === ' ')) toQuestion();
-    if (e.key === 'Escape') { off(UI.lb.el); hideDest(); }
+    if (e.key === 'Escape') { closeLightbox(); hideDest(); }
   });
 }
 
@@ -807,6 +1030,7 @@ async function boot() {
     buildOverview();
     buildWorld();
     buildFinale();
+    buildMemories();
     buildLightbox();
     primePens(stageEl);
     relayoutAll();
@@ -822,6 +1046,11 @@ async function boot() {
     const more = [...rest, 'img/map-bay.jpg', 'img/map-ca.jpg', 'img/map-overview.jpg', ...C.adventures.flatMap((a) => [a.photo, ...morePics(a)])];
     for (const src of more) await loadImg(src);
     getJSON('data/globe-fine.json').then((f) => globe.setFine(f)).catch(() => {});
+    if (UI.mem) {
+      for (const it of C.memories.items) await loadImg(it.photo);
+      // the first frame of each video, so its frame is the right shape before it plays
+      for (const [i, it] of C.memories.items.entries()) if (it.video && it.poster) UI.mem.posters[i] = await loadImg(it.poster);
+    }
   } catch (err) {
     console.error(err);
     const msg = $('oops');

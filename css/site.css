@@ -99,7 +99,7 @@ button.line { pointer-events: auto; }
 .face .ph { position: absolute; object-fit: cover; display: block; }
 .face .edge { position: absolute; box-shadow: inset 0 0 0 .6px rgba(0, 0, 0, .28), inset 0 0 10px rgba(0, 0, 0, .25); }
 .cap { position: absolute; left: 0; right: 0; text-align: center; font-style: italic; color: #5A4E46; line-height: 1.1; white-space: nowrap; }
-.note { font-style: italic; line-height: 1.35; color: #5E3B33; }
+.note { font-style: italic; line-height: 1.35; color: #5E3B33; text-wrap: balance; }
 .note-when { margin-top: 16px; font-size: 10px; letter-spacing: .3em; padding-left: .3em; color: rgba(142, 46, 39, .72); }
 
 /* the little map under the photos */
@@ -133,6 +133,7 @@ button.line { pointer-events: auto; }
 .lb-bg { position: absolute; left: -1500px; right: -1500px; top: -1500px; bottom: -1500px; background: rgba(58, 14, 9, .66); }
 .lb-body { position: absolute; inset: 0; }
 .lb-body .pol { cursor: default; }
+.pol.second { cursor: default; }
 
 /* 5-7: the world */
 .axis { position: absolute; overflow: visible; }

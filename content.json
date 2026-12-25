@@ -1,5 +1,5 @@
 {
-  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best for the adventures). Dates, memories and dream trips below are samples until Christian sends the real ones.",
+  "_note": "Everything she reads lives here. Photos go in /photos (square ones look best). photo2 adds a second print beside the first. when (a date line) and memory can be left empty. The notes on the back of each photo and the dream trips are samples.",
   "name": "Daisy",
   "frontPhoto": "photos/us.jpg",
   "intro": ["I have", "a question", "for you"],
@@ -7,28 +7,40 @@
   "adventuresTitle": "Our adventures",
   "adventures": [
     {
-      "key": "deanza", "name": "De Anza", "caption": "De Anza College", "when": "CUPERTINO · FALL 2024",
-      "memory": "long days, better with you", "note": "Where it all started.",
-      "photo": "photos/deanza.jpg", "lat": 37.3195, "lon": -122.0448,
-      "map": "bay", "label": [-12, 16, "end"], "pin": [-76, 34, 4]
-    },
-    {
-      "key": "coffee", "name": "Coffee dates", "caption": "Coffee dates", "when": "MOST WEEKENDS",
-      "memory": "too many lattes to count", "note": "Same order every time.",
-      "photo": "photos/coffee.jpg", "lat": 37.3352, "lon": -121.8863,
-      "map": "bay", "label": [13, 15, "start"], "pin": [66, 30, 5]
-    },
-    {
-      "key": "concord", "name": "Concord", "caption": "Concord", "when": "MAY 2025",
-      "memory": "the day we picked up the pup", "note": "Best drive home ever.",
+      "key": "concord", "name": "Concord", "caption": "Concord", "when": "",
+      "memory": "The day we picked up the dog from fb", "note": "Best drive home ever.",
       "photo": "photos/concord.jpg", "lat": 37.978, "lon": -122.0311,
-      "map": "bay", "label": [14, -4, "start"], "pin": [-74, -50, -5]
+      "map": "bay", "label": [13, 4, "start"], "pin": [64, -64, 5]
     },
     {
-      "key": "universal", "name": "Horror Nights", "caption": "Horror Nights", "when": "UNIVERSAL STUDIOS · OCTOBER 2025",
-      "memory": "we screamed the whole way through", "note": "You held my hand the whole time.",
+      "key": "deanza", "name": "De Anza", "caption": "De Anza College", "when": "",
+      "memory": "Photoshoot at night :)", "note": "My favorite photographer.",
+      "photo": "photos/deanza.jpg", "lat": 37.3195, "lon": -122.0448,
+      "map": "bay", "label": [13, 5, "start"], "pin": [86, 18, 4]
+    },
+    {
+      "key": "santacruz", "name": "Santa Cruz", "caption": "Gilroy & Santa Cruz", "when": "",
+      "memory": "Dutch Bros sticker drop and beach", "note": "Coffee, sand, and you.",
+      "photo": "photos/santacruz-1.jpg", "photo2": "photos/santacruz-2.jpg", "lat": 36.9741, "lon": -122.0308,
+      "map": "bay", "label": [12, -7, "start"], "pin": [-69, 36, -4]
+    },
+    {
+      "key": "oakland", "name": "Oakland", "caption": "Oakland", "when": "",
+      "memory": "Pet shelter", "note": "Our kind of date.",
+      "photo": "photos/oakland-1.jpg", "photo2": "photos/oakland-2.jpg", "lat": 37.8044, "lon": -122.2712,
+      "map": "bay", "label": [12, 5, "start"], "pin": [-71, -62, -5]
+    },
+    {
+      "key": "griffith", "name": "Griffith", "caption": "Griffith Observatory", "when": "",
+      "memory": "", "note": "Stars above, city below.",
+      "photo": "photos/griffith-1.jpg", "photo2": "photos/griffith-2.jpg", "lat": 34.1184, "lon": -118.3004,
+      "map": "ca", "label": [12, 10, "start"], "pin": [62, 58, 4]
+    },
+    {
+      "key": "universal", "name": "Universal", "caption": "Horror Nights", "when": "",
+      "memory": "", "note": "Worth every scream.",
       "photo": "photos/universal.jpg", "lat": 34.1381, "lon": -118.3534,
-      "map": "ca", "label": [12, 5, "start"], "pin": [-70, 34, -4]
+      "map": "ca", "label": [12, -5, "start"], "pin": [-64, 46, -4]
     }
   ],
   "overviewTitle": "Our adventures so far,",

@@ -55,8 +55,10 @@ function instantPrint(src, w) {
     h('div', { class: 'edge', css: box }));
 }
 
+const quote = (t) => (t ? `“${t}”` : '');
+
 // a square Polaroid with tape across the top; tap to turn it over
-function polaroid(a, w, rot, flips = true) {
+function polaroid(a, w, rot, flips = true, src = a.photo, cap = a.caption || a.name) {
   const side = Math.round(w * 0.05), topB = Math.round(w * 0.058), iw = w - 2 * side, hh = Math.round(w * 1.215);
   const box = `left:${side}px;top:${topB}px;width:${iw}px;height:${iw}px`;
   const tape = () => {
@@ -65,15 +67,15 @@ function polaroid(a, w, rot, flips = true) {
     return t;
   };
   const front = h('div', { class: 'face front' },
-    h('img', { class: 'ph', src: a.photo, alt: a.caption || a.name, draggable: 'false', css: box }),
+    h('img', { class: 'ph', src, alt: a.caption || a.name, draggable: 'false', css: box }),
     h('div', { class: 'edge', css: box }),
-    h('div', { class: 'cap', css: `top:${topB + iw + Math.round(w * 0.06)}px;font-size:${Math.round(w * 0.1)}px`, text: a.caption || a.name }),
+    h('div', { class: 'cap', css: `top:${topB + iw + Math.round(w * 0.06)}px;font-size:${Math.round(w * 0.1)}px`, text: cap }),
     tape());
   const inner = h('div', { class: 'pol-in' }, front);
   if (flips) {
     inner.append(h('div', { class: 'face back' },
       h('div', { class: 'note', css: `font-size:${Math.round(w * 0.096)}px`, text: a.note || a.memory }),
-      h('div', { class: 'note-when', text: a.when }),
+      h('div', { class: 'note-when', text: a.when || '' }),
       tape()));
   }
   const pol = h('div', { class: 'pol', css: `width:${w}px;height:${hh}px;rotate:${rot}deg` }, inner);
@@ -243,11 +245,22 @@ function buildAdventures() {
     const sprig = art('sprig-slide');
     if (i % 2 === 0) Object.assign(sprig.style, { left: '258px', top: '56px', rotate: '-38deg' });
     else Object.assign(sprig.style, { left: `${W - 258 - 180}px`, top: '56px', rotate: '38deg', transform: 'scaleX(-1)' });
-    const pol = polaroid(a, 228, [-2.5, 2, -1.6, 2.4][i % 4]);
-    Object.assign(pol.style, { left: '82.5px', top: '104.5px' });
-    grp.append(doily, sprig, pol);
-    const when = place(h('div', { class: 'line lp caps', css: 'font-size:12px;letter-spacing:.32em', text: a.when }), { x: 0, w: W, y: [344, 421] });
-    const mem = place(h('div', { class: 'line lp', css: 'font-size:20px;font-style:italic', text: `“${a.memory}”` }), { x: 0, w: W, y: [362, 441] });
+    grp.append(doily, sprig);
+    if (a.photo2) {
+      // two photos from that day: the second print lies beside the first, tucked a little under it
+      const second = polaroid(a, 176, i % 2 ? -4 : 4.5, false, a.photo2, a.caption2 || '');
+      second.classList.add('second');
+      Object.assign(second.style, { left: '191px', top: '124px' });
+      const pol = polaroid(a, 176, i % 2 ? 3 : -4);
+      Object.assign(pol.style, { left: '26px', top: '144px' });
+      grp.append(second, pol);
+    } else {
+      const pol = polaroid(a, 228, [-2.5, 2, -1.6, 2.4][i % 4]);
+      Object.assign(pol.style, { left: '82.5px', top: '104.5px' });
+      grp.append(pol);
+    }
+    const when = place(h('div', { class: 'line lp caps', css: 'font-size:12px;letter-spacing:.32em', text: a.when || '' }), { x: 0, w: W, y: [344, 421] });
+    const mem = place(h('div', { class: 'line lp', css: 'font-size:20px;font-style:italic', text: quote(a.memory) }), { x: 0, w: W, y: [362, 441] });
     slide.append(grp, when, mem);
     return slide;
   });
@@ -374,7 +387,8 @@ function buildLightbox() {
   const LB = (UI.lb = { el: h('div', { class: 'lightbox live' }) });
   LB.el.append(h('div', { class: 'lb-bg' }));
   LB.body = h('div', { class: 'lb-body' });
-  LB.el.append(LB.body, place(h('div', { class: 'line hint', text: 'tap anywhere to close' }), { x: 0, w: W, y: [616, 730] }));
+  LB.hint = place(h('div', { class: 'line hint', text: 'tap anywhere to close' }), { x: 0, w: W, y: [616, 730] });
+  LB.el.append(LB.body, LB.hint);
   LB.el.addEventListener('click', () => { if (performance.now() - (LB.openedAt || 0) > 450) off(LB.el); });
   topEl.append(LB.el);
 }
@@ -384,9 +398,29 @@ function openLightbox(i) {
   const top = Math.max(26, (stage.H - hh - 110) / 2);
   const pol = polaroid(a, w, -1.2, false);
   Object.assign(pol.style, { left: `${(W - w) / 2}px`, top: `${top}px` });
-  LB.body.replaceChildren(pol,
-    h('div', { class: 'line lp caps', css: `top:${top + hh + 26}px;font-size:12px;letter-spacing:.32em`, text: a.when }),
-    h('div', { class: 'line lp', css: `top:${top + hh + 46}px;font-size:21px;font-style:italic`, text: `“${a.memory}”` }));
+  const prints = [pol];
+  if (a.photo2) {
+    // two photos from that day: the other one waits underneath; tap the top one to swap them
+    const other = polaroid(a, w, 3.2, false, a.photo2, a.caption2 || '');
+    prints.push(other);
+    const spots = [{ left: `${(W - w) / 2}px`, top: `${top}px`, rotate: '-1.2deg', zIndex: '2' }, { left: `${(W - w) / 2 + 16}px`, top: `${top - 12}px`, rotate: '3.2deg', zIndex: '1' }];
+    let front = 0;
+    const lay = () => prints.forEach((p, j) => Object.assign(p.style, spots[j === front ? 0 : 1]));
+    lay();
+    for (const p of prints) {
+      p.style.cursor = 'pointer';
+      p.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (performance.now() - (LB.openedAt || 0) < 450) return;
+        front = 1 - front;
+        lay();
+      });
+    }
+  }
+  LB.hint.textContent = a.photo2 ? 'tap the photo to swap · tap outside to close' : 'tap anywhere to close';
+  LB.body.replaceChildren(...prints,
+    h('div', { class: 'line lp caps', css: `top:${top + hh + 26}px;font-size:12px;letter-spacing:.32em`, text: a.when || '' }),
+    h('div', { class: 'line lp', css: `top:${top + hh + 46}px;font-size:21px;font-style:italic`, text: quote(a.memory) }));
   LB.openedAt = performance.now();
   on(LB.el);
 }
@@ -758,7 +792,7 @@ async function boot() {
     startLetter();
     // fetch everything else while she reads
     const rest = ['doily-slide', 'sprig-slide', 'tape', 'north-star', 'blind-star', 'cats', 'lace-tl', 'lace-tr', 'lace-br', 'lace-bl', 'round-doily', 'round-doily-big', 'card', 'wax-seal', 'daisy-finale', 'sprig-finale'].map((n) => `img/${n}.webp`);
-    const more = [...rest, 'img/map-bay.jpg', 'img/map-ca.jpg', 'img/map-overview.jpg', ...C.adventures.map((a) => a.photo)];
+    const more = [...rest, 'img/map-bay.jpg', 'img/map-ca.jpg', 'img/map-overview.jpg', ...C.adventures.flatMap((a) => [a.photo, a.photo2].filter(Boolean))];
     for (const src of more) await loadImg(src);
     getJSON('data/globe-fine.json').then((f) => globe.setFine(f)).catch(() => {});
   } catch (err) {
